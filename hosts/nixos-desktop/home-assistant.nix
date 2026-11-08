@@ -14,6 +14,11 @@ let
     light = "light.sirinkuraito";
     airConditioner = "climate.eakon";
   };
+  uiFiles = {
+    automation = "automations.yaml";
+    script = "scripts.yaml";
+    scene = "scenes.yaml";
+  };
 in
 {
   services.home-assistant = {
@@ -29,6 +34,12 @@ in
     # default port closed to the LAN.
     config = {
       default_config = { };
+      # The web UI's editors save to these files, but the configuration.yaml
+      # generated here would not load them. The " ui" suffix keeps the plain
+      # keys free for ones declared in Nix.
+      "automation ui" = "!include ${uiFiles.automation}";
+      "script ui" = "!include ${uiFiles.script}";
+      "scene ui" = "!include ${uiFiles.scene}";
       # Restates the module's dashboard to name it after the room: the
       # module's "Overview" is already the name of the built-in one.
       lovelace.dashboards.nixos-lovelace = {
@@ -114,6 +125,21 @@ in
       ];
     };
   };
+
+  # Home Assistant fails to load an include whose file is missing. "f" creates
+  # each file only once, so what the web UI saves there stays.
+  systemd.tmpfiles.settings.home-assistant-ui = lib.mapAttrs' (
+    domain: file:
+    lib.nameValuePair "${config.services.home-assistant.configDir}/${file}" {
+      f = {
+        user = "hass";
+        group = "hass";
+        mode = "0644";
+        # What Home Assistant itself writes when it creates these files.
+        argument = lib.optionalString (domain == "automation") "[]";
+      };
+    }
+  ) uiFiles;
 
   systemd.services.tailscale-serve-home-assistant = {
     description = "Serve Home Assistant to the tailnet";
