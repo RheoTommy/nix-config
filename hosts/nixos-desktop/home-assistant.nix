@@ -10,6 +10,10 @@
 let
   tailscale = lib.getExe config.services.tailscale.package;
   port = 8123;
+  entities = {
+    light = "light.sirinkuraito";
+    airConditioner = "climate.eakon";
+  };
 in
 {
   services.home-assistant = {
@@ -23,7 +27,92 @@ in
     # No http section: Home Assistant ignores it after a one-time import,
     # which reverts unless confirmed in the web UI. The firewall keeps the
     # default port closed to the LAN.
-    config.default_config = { };
+    config = {
+      default_config = { };
+      # Restates the module's dashboard to name it after the room: the
+      # module's "Overview" is already the name of the built-in one.
+      lovelace.dashboards.nixos-lovelace = {
+        mode = "yaml";
+        filename = "ui-lovelace.yaml";
+        title = "寝室";
+        icon = "mdi:bed";
+        show_in_sidebar = true;
+      };
+    };
+    lovelaceConfig = {
+      title = "寝室";
+      views = [
+        {
+          title = "寝室";
+          path = "bedroom";
+          type = "sections";
+          max_columns = 2;
+          sections = [
+            {
+              type = "grid";
+              cards = [
+                {
+                  type = "heading";
+                  heading = "照明";
+                }
+                {
+                  type = "tile";
+                  entity = entities.light;
+                  name = "シーリングライト";
+                  tap_action.action = "toggle";
+                  icon_tap_action.action = "toggle";
+                  features_position = "bottom";
+                  features = [
+                    { type = "light-brightness"; }
+                    { type = "light-color-temp"; }
+                  ];
+                  grid_options.columns = "full";
+                }
+              ];
+            }
+            {
+              type = "grid";
+              cards = [
+                {
+                  type = "heading";
+                  heading = "エアコン";
+                }
+                {
+                  type = "thermostat";
+                  entity = entities.airConditioner;
+                  name = "エアコン";
+                  features = [
+                    {
+                      type = "climate-hvac-modes";
+                      style = "icons";
+                      hvac_modes = [
+                        "off"
+                        "heat_cool"
+                        "cool"
+                        "dry"
+                        "heat"
+                        "fan_only"
+                      ];
+                    }
+                    {
+                      type = "climate-fan-modes";
+                      style = "icons";
+                      fan_modes = [
+                        "auto"
+                        "low"
+                        "medium"
+                        "high"
+                      ];
+                    }
+                  ];
+                  grid_options.columns = "full";
+                }
+              ];
+            }
+          ];
+        }
+      ];
+    };
   };
 
   systemd.services.tailscale-serve-home-assistant = {
