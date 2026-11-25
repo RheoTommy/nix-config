@@ -28,6 +28,11 @@
       owner = "rheotommy";
     };
   };
+  home-manager.users.rheotommy.imports = [
+    ./gws.nix
+    ./agy-keys.nix
+  ];
+
   jobAlerts = {
     environmentFile = config.opSecrets.files.gatus-env.path;
     # A failed run alerts at once, except the very first, when there is no file

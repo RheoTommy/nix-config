@@ -18,7 +18,7 @@
     ./jobs.nix
     ./memory-fault-workaround
     ./monitoring.nix
-    ./secrets.nix
+    ./secrets
     ./secure-boot.nix
   ];
 
