@@ -11,6 +11,7 @@
     ../../modules/nixos/scheduled-jobs
     ../../modules/nixos/remote-access
     ../../modules/nixos/plasma
+    ../../modules/nixos/secure-boot
     ./backup.nix
     ./disko.nix
     ./golink.nix
@@ -20,10 +21,8 @@
     ./memory-fault-workaround
     ./monitoring.nix
     ./secrets
-    ./secure-boot.nix
   ];
 
-  boot.loader.efi.canTouchEfiVariables = true;
   networking.hostName = "nixos-desktop";
 
   # This host has no swap partition. Compressed in-memory swap gives the kernel

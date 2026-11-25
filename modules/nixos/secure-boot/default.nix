@@ -1,5 +1,5 @@
 # Boots through lanzaboote so the firmware can verify every boot image against
-# this machine's own Secure Boot keys.
+# the host's own Secure Boot keys.
 {
   inputs,
   pkgs,
@@ -8,6 +8,8 @@
 
 {
   imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
+
+  boot.loader.efi.canTouchEfiVariables = true;
 
   # lanzaboote installs a signed systemd-boot and signed kernel images in place
   # of the stock systemd-boot module, so that module stays disabled.
