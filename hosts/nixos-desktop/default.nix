@@ -12,8 +12,8 @@
     ../../modules/nixos/remote-access
     ../../modules/nixos/plasma
     ../../modules/nixos/secure-boot
+    ../../modules/nixos/disk-layout
     ./backup.nix
-    ./disko.nix
     ./golink.nix
     ./hardware-configuration.nix
     ./home-assistant.nix
@@ -24,6 +24,10 @@
   ];
 
   networking.hostName = "nixos-desktop";
+
+  # Address the drive by serial: nvme0/nvme1 numbering swaps between boots on
+  # this machine, and the wrong guess would wipe the other drive.
+  diskLayout.device = "/dev/disk/by-id/nvme-WDC_WDS100T2B0C-00PXH0_21155T484612";
 
   # This host has no swap partition. Compressed in-memory swap gives the kernel
   # room to reclaim idle pages without a disk-backed swap device. The default
