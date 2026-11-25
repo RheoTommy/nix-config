@@ -7,6 +7,8 @@ let
 in
 
 {
+  home-manager.users.rheotommy.imports = [ ./home.nix ];
+
   # Set on every boot rather than once by hand, so tailscaled's serve state
   # follows this file. services.tailscale.serve is for Tailscale Services,
   # not for serving a port of this node.
@@ -20,6 +22,7 @@ in
       RemainAfterExit = true;
     };
     # Time out rather than hold boot until the node is logged in.
+    # The ports must match PORT and OVIS_TAILSCALE_HTTPS_PORT in ./home.nix.
     script = ''
       ${tailscale} wait --timeout=2m
       ${tailscale} serve --bg --yes --https=443 http://127.0.0.1:7317
