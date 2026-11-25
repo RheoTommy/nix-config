@@ -27,5 +27,5 @@
   services.tailscale.extraSetFlags = [ "--operator=rheotommy" ];
 
   # Apply this user-scoped Home Manager module during the host NixOS activation.
-  home-manager.users.rheotommy = import ../../../../home/rheotommy;
+  home-manager.users.rheotommy.imports = [ ../../../../home/rheotommy ];
 }
