@@ -29,17 +29,7 @@
   # this machine, and the wrong guess would wipe the other drive.
   diskLayout.device = "/dev/disk/by-id/nvme-WDC_WDS100T2B0C-00PXH0_21155T484612";
 
-  # This host has no swap partition. Compressed in-memory swap gives the kernel
-  # room to reclaim idle pages without a disk-backed swap device. The default
-  # size (50% of RAM) is enough for now.
-  zramSwap.enable = true;
   boot.kernel.sysctl = {
-    # The kernel defaults assume swap on a disk. Swapping to zram costs only
-    # compression, so prefer it over dropping file cache, and read back one page
-    # at a time since readahead saves no seek on memory.
-    "vm.swappiness" = 180;
-    "vm.page-cluster" = 0;
-
     # By default the kernel kills the task that hit an oops and keeps running.
     # That can leave this host half alive and out of reach until someone
     # resets it by hand, so reboot instead. pstore keeps the oops log, which
