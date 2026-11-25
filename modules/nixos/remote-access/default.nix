@@ -7,12 +7,6 @@ let
 in
 
 {
-  # Remote access goes through the private tailnet. Run `sudo tailscale up` once
-  # after activation to authenticate the host.
-  services.tailscale.enable = true;
-  # Lets Ovis's settings change serve without sudo.
-  services.tailscale.extraSetFlags = [ "--operator=rheotommy" ];
-
   # Set on every boot rather than once by hand, so tailscaled's serve state
   # follows this file. services.tailscale.serve is for Tailscale Services,
   # not for serving a port of this node.

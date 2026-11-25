@@ -10,6 +10,9 @@
   # NetworkManager supports both desktop UI management and command-line use.
   networking.networkmanager.enable = true;
 
+  # Run `sudo tailscale up` once after activation to authenticate the host.
+  services.tailscale.enable = true;
+
   time.timeZone = "Asia/Tokyo";
 
   # Keep program messages in English while using Japanese regional formats.

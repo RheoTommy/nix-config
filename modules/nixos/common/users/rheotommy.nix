@@ -22,6 +22,10 @@
 
   podmanPrune.users = [ "rheotommy" ];
 
+  # Allow rheotommy's user services, such as Taildrop, to drive tailscaled
+  # without sudo.
+  services.tailscale.extraSetFlags = [ "--operator=rheotommy" ];
+
   # Apply this user-scoped Home Manager module during the host NixOS activation.
   home-manager.users.rheotommy = import ../../../../home/rheotommy;
 }
