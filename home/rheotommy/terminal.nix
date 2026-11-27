@@ -1,4 +1,5 @@
-# The terminal multiplexer that keeps agent sessions alive across disconnects.
+# The herdr terminal multiplexer client, configuration, and shell integration.
+# Persistent server hosting lives in the herdr-server NixOS module.
 {
   inputs,
   lib,
@@ -37,33 +38,5 @@ in
       end
       disown
     '';
-  };
-
-  systemd.user.services.herdr = {
-    Unit = {
-      Description = "herdr server";
-      # Not restarted on switch: a restart kills every pane and its agent.
-      X-RestartIfChanged = false;
-    };
-    Service = {
-      # Skip rather than fail when a server started by hand owns the socket;
-      # a failing start would be restarted in a loop.
-      ExecCondition = pkgs.writeShellScript "herdr-not-running" ''
-        [ "$(${lib.getExe herdr} status server --json | ${lib.getExe pkgs.jq} -r .running)" != true ]
-      '';
-      ExecStart = "${lib.getExe herdr} server";
-      WorkingDirectory = "%h";
-      # The marks come from the desktop session. Left set, fish in the panes
-      # skips the NixOS environment and misses variables such as DOCKER_HOST.
-      UnsetEnvironment = [
-        "__NIXOS_SET_ENVIRONMENT_DONE"
-        "__fish_nixos_env_preinit_sourced"
-      ];
-      # Not control-group: herdr saves the layout on SIGTERM before it hangs
-      # up the panes itself.
-      KillMode = "mixed";
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "default.target" ];
   };
 }

@@ -9,7 +9,7 @@
     ../../modules/nixos/job-alerts
     ../../modules/nixos/op-secrets
     ../../modules/nixos/scheduled-jobs
-    ../../modules/nixos/remote-access
+    ../../modules/nixos/herdr-server
     ../../modules/nixos/plasma
     ../../modules/nixos/secure-boot
     ../../modules/nixos/disk-layout
