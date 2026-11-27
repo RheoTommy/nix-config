@@ -1,7 +1,10 @@
 # Shared hardware access, networking, timezone, and locale policy.
-{ ... }:
+{ lib, ... }:
 
 {
+  # Assume UEFI bootloaders may update EFI NVRAM entries unless a host opts out.
+  boot.loader.efi.canTouchEfiVariables = lib.mkDefault true;
+
   # Make redistributable device firmware available; generated host hardware
   # configuration also uses this flag to enable supported CPU microcode.
   hardware.enableRedistributableFirmware = true;

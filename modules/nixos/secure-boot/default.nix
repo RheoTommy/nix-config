@@ -9,8 +9,6 @@
 {
   imports = [ inputs.lanzaboote.nixosModules.lanzaboote ];
 
-  boot.loader.efi.canTouchEfiVariables = true;
-
   # lanzaboote installs a signed systemd-boot and signed kernel images in place
   # of the stock systemd-boot module, so that module stays disabled.
   boot.lanzaboote = {
