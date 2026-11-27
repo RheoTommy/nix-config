@@ -7,7 +7,6 @@
     ../../modules/nixos/common
     ../../modules/nixos/home-manager-integration
     ../../modules/nixos/job-alerts
-    ../../modules/nixos/op-secrets
     ../../modules/nixos/scheduled-jobs
     ../../modules/nixos/herdr-server
     ../../modules/nixos/plasma
@@ -20,7 +19,7 @@
     ./jobs.nix
     ./memory-fault-workaround
     ./monitoring.nix
-    ./secrets
+    ./secrets.nix
   ];
 
   networking.hostName = "nixos-desktop";

@@ -32,6 +32,23 @@
   # without sudo.
   services.tailscale.extraSetFlags = [ "--operator=rheotommy" ];
 
+  opSecrets.files = {
+    gws-client-secret = {
+      template = "{{ op://nixos-desktop/gws-client-secret/notesPlain }}";
+      owner = "rheotommy";
+    };
+    # By item ID: the titles of these items hold parentheses, which a secret
+    # reference cannot.
+    gemini-api-key-personal = {
+      template = "{{ op://nixos-desktop/fymcdgs2nyamg4elxl36jn25zy/credential }}";
+      owner = "rheotommy";
+    };
+    gemini-api-key-work = {
+      template = "{{ op://nixos-desktop/qs5rk3ekkkde6yt242cl77epgu/credential }}";
+      owner = "rheotommy";
+    };
+  };
+
   # Apply this user-scoped Home Manager module during the host NixOS activation.
   home-manager.users.rheotommy.imports = [ ../../../../home/rheotommy ];
 }

@@ -12,5 +12,6 @@
     ./podman.nix
     ./podman-prune.nix
     ./users/rheotommy.nix
+    ../op-secrets
   ];
 }
