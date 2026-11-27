@@ -6,6 +6,7 @@
     ./nix.nix
     ./envfs.nix
     ./system.nix
+    ./ssh.nix
     ./zram.nix
     ./desktop.nix
     ./podman.nix
