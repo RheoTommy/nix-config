@@ -1,5 +1,4 @@
-# Compressed in-memory swap, for hosts on the shared disk layout, which has no
-# swap partition.
+# Compressed in-memory swap for hosts without a swap partition.
 { ... }:
 
 {
