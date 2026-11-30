@@ -1,16 +1,16 @@
 # Ovis, a browser UI for herdr sessions.
 #
 # The version stays as pinned until bumped by hand. To move to a new release,
-# change `version` and refresh the two hashes it fixes: the source and the
-# installed node_modules. The Bump Ovis step of .github/workflows/update.yml
-# does all three with nix-update.
+# change `version` and refresh the three hashes it fixes: the source, the
+# installed node_modules and the PTY host's crates. The Bump Ovis step of
+# .github/workflows/update.yml does all four with nix-update.
 {
   lib,
   stdenv,
   stdenvNoCC,
   fetchFromGitHub,
   bun,
-  nodejs,
+  rustPlatform,
   makeBinaryWrapper,
   autoPatchelfHook,
   writableTmpDirAsHomeHook,
@@ -32,7 +32,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     makeBinaryWrapper
     autoPatchelfHook
   ];
-  # The prebuilt native modules, such as the PTY binding, link libstdc++.
+  # The prebuilt native modules link the compiler's runtime libraries.
   buildInputs = [ stdenv.cc.cc.lib ];
   # bun installs both the glibc and the musl builds of some native modules
   # and loads the one matching the host. The musl ones are never loaded here.
@@ -64,15 +64,27 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     mkdir -p $out/share/ovis
     cp -R . $out/share/ovis
     rm -rf $out/share/ovis/node_modules/.cache
-    # The server runs the PTY host under a real Node, found on PATH. Other
-    # tools, such as herdr and tailscale, come from the caller's PATH.
+    # Without the PTY host the server only mirrors herdr's panes. It looks
+    # for the host where its installer downloads one and where cargo builds
+    # one in a checkout; neither place exists in the store. Other tools, such
+    # as herdr and tailscale, come from the caller's PATH.
     makeWrapper ${lib.getExe bun} $out/bin/ovis \
       --add-flags "run --no-install $out/share/ovis/server/index.ts" \
-      --prefix PATH : ${lib.makeBinPath [ nodejs ]}
+      --set OVIS_PTY_SIDECAR_BIN ${lib.getExe finalAttrs.passthru.pty-sidecar}
     runHook postInstall
   '';
 
   passthru = {
+    pty-sidecar = rustPlatform.buildRustPackage {
+      pname = "${finalAttrs.pname}-pty-sidecar";
+      inherit (finalAttrs) version src;
+      sourceRoot = "${finalAttrs.src.name}/crates/pty-sidecar";
+
+      cargoHash = "sha256-vin5SGninwkDlpWIK4Cc5oO4cZ7DjTXDovUpu0fWwlE=";
+
+      meta.mainProgram = "ovis-pty-sidecar";
+    };
+
     # bun.lock pins every package, so the installed tree is reproducible and
     # can be fetched with network access as a fixed-output derivation.
     node_modules = stdenvNoCC.mkDerivation {

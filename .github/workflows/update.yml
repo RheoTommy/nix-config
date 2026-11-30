@@ -31,7 +31,7 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         run: >-
           nix run --inputs-from . nixpkgs#nix-update --
-          --flake ovis --subpackage node_modules
+          --flake ovis --subpackage node_modules --subpackage pty-sidecar
           --use-github-releases --version-regex '^v(\d+\.\d+\.\d+)$'
           --commit
       - name: Write the PR body
