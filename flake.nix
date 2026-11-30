@@ -62,12 +62,9 @@
         nixos-desktop = nixosDesktop;
       };
 
-      packages.${system} = {
-        # Exposed so the package can be built, and updated with nix-update, on
-        # its own.
-        ovis = pkgs.callPackage ./pkgs/ovis.nix { };
-        nix-update = pkgs.callPackage ./pkgs/nix-update.nix { };
-      };
+      # Exposed so the package can be built, and updated with nix-update, on its
+      # own.
+      packages.${system}.ovis = pkgs.callPackage ./pkgs/ovis.nix { };
 
       formatter.${system} = pkgs.nixfmt-tree;
 
