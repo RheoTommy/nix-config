@@ -18,13 +18,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ovis";
-  version = "0.5.9";
+  version = "0.5.13";
 
   src = fetchFromGitHub {
     owner = "devswha";
     repo = "ovis";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-cyd5nlr+YGMEuOh+aE8YG9s4i3zTWjUUYaLAPPd6SaY=";
+    hash = "sha256-85n3S5I9oEw/6BJdGj5SN6SGFRXKXKEL3//I7sSTbvg=";
   };
 
   nativeBuildInputs = [
@@ -117,7 +117,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # derivation may not reference.
       dontFixup = true;
 
-      outputHash = "sha256-vCUURBWl5dZcXEDrA8BzAYNpDv9FyRLz6++lE5lHnV4=";
+      outputHash = "sha256-UraUIJWrNlc/jhayztd2r1MvvKYmlqE0ajUjxatAmCU=";
       outputHashAlgo = "sha256";
       outputHashMode = "recursive";
     };
