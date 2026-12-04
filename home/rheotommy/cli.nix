@@ -36,6 +36,25 @@
     settings.clipboard = "terminal";
   };
 
+  programs.bat.enable = true;
+
+  programs.yazi = {
+    enable = true;
+    enableFishIntegration = true;
+    shellWrapperName = "y";
+  };
+
+  programs.fresh-editor = {
+    enable = true;
+    # Keeps ~/.config/fresh/config.json writable for in-editor Settings UI
+    # tweaks while declarative keys in config_linux.json still take precedence.
+    mutableSettings = true;
+    settings.editor = {
+      line_numbers = true;
+      nerd_font_icons = true;
+    };
+  };
+
   # The default browser flow needs a browser on this machine. A device code can
   # be approved from any other device, such as over SSH or from a phone.
   programs.fish.shellAbbrs.awslogin = "aws sso login --use-device-code";
