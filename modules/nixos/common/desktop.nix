@@ -51,6 +51,10 @@
   # from a directory instead of asking fontconfig.
   fonts.fontDir.enable = true;
 
+  # For the whole system rather than with rheotommy's applications, so that
+  # every account on a host has a browser.
+  environment.systemPackages = [ pkgs.google-chrome ];
+
   services.printing.enable = true;
 
   # rtkit grants PipeWire audio threads controlled real-time scheduling.

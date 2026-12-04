@@ -1,5 +1,5 @@
-# Boots the herdr and Ovis user services from the Home Manager config and
-# checks that Ovis can reach herdr and attach to one of its panes.
+# Boots the herdr-server module alongside terminal.nix and checks that Ovis
+# can reach herdr and attach to one of its panes.
 { inputs, pkgs }:
 
 pkgs.testers.runNixOSTest {
@@ -8,12 +8,14 @@ pkgs.testers.runNixOSTest {
   node.specialArgs = { inherit inputs; };
 
   nodes.machine = {
-    imports = [ ../modules/nixos/home-manager-integration ];
+    imports = [
+      ../modules/nixos/home-manager-integration
+      ../modules/nixos/herdr-server
+    ];
 
-    users.users.alice = {
-      isNormalUser = true;
-      linger = true;
-    };
+    herdrServer.user = "alice";
+
+    users.users.alice.isNormalUser = true;
     home-manager.users.alice = {
       imports = [ ../home/rheotommy/terminal.nix ];
       home.stateVersion = "26.05";
