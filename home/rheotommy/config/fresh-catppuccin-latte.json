@@ -8,16 +8,9 @@
     "inactive_cursor": [156, 160, 176],
     "selection_bg": [204, 208, 218],
     "current_line_bg": [230, 233, 239],
-    "conflict_ours_bg": [216, 229, 247],
-    "conflict_base_bg": [220, 224, 232],
-    "conflict_theirs_bg": [232, 223, 246],
     "line_number_fg": [140, 143, 161],
     "line_number_bg": [239, 241, 245],
-    "current_line_number_fg": {
-      "color": [114, 135, 253],
-      "modifier": ["bold"]
-    },
-    "gutter_separator_fg": [204, 208, 218],
+    "ruler_bg": [220, 224, 232],
     "diff_add_bg": [213, 229, 215],
     "diff_remove_bg": [235, 207, 217],
     "diff_add_highlight_bg": [178, 213, 174],
@@ -40,14 +33,12 @@
     "bracket_rainbow_6": [30, 102, 245]
   },
   "ui": {
-    "file_explorer_bg": [230, 233, 239],
-    "file_explorer_fg": [76, 79, 105],
-    "file_explorer_directory_fg": [30, 102, 245],
-    "file_explorer_border_fg": [204, 208, 218],
-    "file_explorer_border_focused_fg": [114, 135, 253],
-    "file_explorer_indicator_fg": [108, 111, 133],
-    "file_explorer_pinned_bg": [220, 224, 232],
     "file_status_added_fg": [64, 160, 43],
+    "file_status_modified_fg": [223, 142, 29],
+    "file_status_deleted_fg": [210, 15, 57],
+    "file_status_renamed_fg": [32, 159, 181],
+    "file_status_untracked_fg": [140, 143, 161],
+    "file_status_conflicted_fg": [136, 57, 239],
     "tab_active_fg": [76, 79, 105],
     "tab_active_bg": [239, 241, 245],
     "tab_inactive_fg": [108, 111, 133],
@@ -83,7 +74,9 @@
     "popup_selection_fg": [76, 79, 105],
     "popup_text_fg": [76, 79, 105],
     "suggestion_bg": [230, 233, 239],
+    "suggestion_fg": [76, 79, 105],
     "suggestion_selected_bg": [204, 208, 218],
+    "list_drop_target_bg": [235, 221, 182],
     "text_input_selection_bg": [204, 208, 218],
     "settings_selected_bg": [204, 208, 218],
     "settings_selected_fg": [76, 79, 105],
@@ -125,7 +118,9 @@
     "current_match_fg": {
       "color": [76, 79, 105],
       "modifier": ["bold"]
-    }
+    },
+    "label_bg": [136, 57, 239],
+    "label_fg": [239, 241, 245]
   },
   "diagnostic": {
     "error_fg": [210, 15, 57],
