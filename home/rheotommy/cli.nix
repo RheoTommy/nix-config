@@ -31,6 +31,15 @@
     pkgs.uv
 
     pkgs.awscli2
+
+    # Language servers for config, document, and Nix files edited outside a
+    # project devShell. Project-specific language servers come from direnv/mise.
+    pkgs.nil
+    pkgs.taplo
+    pkgs.vscode-langservers-extracted
+    pkgs.yaml-language-server
+    pkgs.marksman
+    pkgs.bash-language-server
   ];
 
   programs.micro = {
@@ -52,9 +61,43 @@
     # Keeps ~/.config/fresh/config.json writable for in-editor Settings UI
     # tweaks while declarative keys in config_linux.json still take precedence.
     mutableSettings = true;
-    settings.editor = {
-      line_numbers = true;
-      nerd_font_icons = true;
+    settings = {
+      editor = {
+        line_numbers = true;
+        nerd_font_icons = true;
+      };
+      # Fresh defaults auto_start to false for every LSP; enable it for the
+      # globally installed servers while preserving their built-in args.
+      lsp = {
+        nix = {
+          command = "nil";
+          auto_start = true;
+        };
+        toml = {
+          command = "taplo";
+          auto_start = true;
+        };
+        json = {
+          command = "vscode-json-language-server";
+          auto_start = true;
+        };
+        jsonc = {
+          command = "vscode-json-language-server";
+          auto_start = true;
+        };
+        yaml = {
+          command = "yaml-language-server";
+          auto_start = true;
+        };
+        markdown = {
+          command = "marksman";
+          auto_start = true;
+        };
+        bash = {
+          command = "bash-language-server";
+          auto_start = true;
+        };
+      };
     };
   };
 
