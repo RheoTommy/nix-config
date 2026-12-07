@@ -39,4 +39,18 @@ in
       disown
     '';
   };
+
+  # Workaround for https://github.com/herdrdev/herdr/issues/6366: fresh herdr
+  # panes answer DECRQSS cursor-style queries with steady block (2), so TUIs
+  # such as yazi leave the host cursor as a block on exit. Not patched in
+  # herdr itself so we keep llm-agents' prebuilt binary cache. Remove once the
+  # upstream fix lands in llm-agents.
+  programs.fish.functions.__herdr_reset_cursor = {
+    onEvent = "fish_postexec";
+    body = ''
+      set -q HERDR_WORKSPACE_ID; or return
+      test -t 1; or return
+      printf '\e[0 q'
+    '';
+  };
 }
