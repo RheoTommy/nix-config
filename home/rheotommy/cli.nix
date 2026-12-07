@@ -1,5 +1,5 @@
 # General command-line tools used across projects.
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 
 {
   home.packages = [
@@ -16,6 +16,9 @@
     (pkgs.unzip.overrideAttrs (old: {
       NIX_CFLAGS_COMPILE = toString (old.NIX_CFLAGS_COMPILE or "") + " -DNO_WORKING_ISPRINT";
     }))
+
+    # File deletion
+    pkgs.rip2
 
     # Editing and viewing
     pkgs.glow
@@ -54,6 +57,24 @@
       nerd_font_icons = true;
     };
   };
+
+  # Pin the graveyard under /tmp rather than letting rip2 switch to
+  # $XDG_DATA_HOME/graveyard when XDG_DATA_HOME is set: /tmp stays out of /home
+  # snapshots and restic backups and is cleaned by systemd-tmpfiles after 10d.
+  home.sessionVariables.RIP_GRAVEYARD = "/tmp/graveyard-${config.home.username}";
+
+  # Block interactive rm with a reminder instead of aliasing it to rip, so
+  # muscle memory stays safe on hosts without this config. Guard with
+  # status is-interactive because fish is the login shell and tools may invoke
+  # non-interactive `fish -c "rm ..."`.
+  programs.fish.functions.rm.body = ''
+    if not status is-interactive
+      command rm $argv
+      return
+    end
+    echo "Use 'rip' instead of rm (or 'command rm' to delete permanently)." >&2
+    return 1
+  '';
 
   # The default browser flow needs a browser on this machine. A device code can
   # be approved from any other device, such as over SSH or from a phone.
