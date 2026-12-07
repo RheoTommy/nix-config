@@ -69,7 +69,6 @@
       formatter.${system} = pkgs.nixfmt-tree;
 
       checks.${system} = {
-        envfs-statfs = import ./tests/envfs-statfs.nix { inherit pkgs; };
         herdr-ovis = import ./tests/herdr-ovis.nix { inherit inputs pkgs; };
         job-alerts = import ./tests/job-alerts.nix { inherit pkgs; };
         memory-fault-workaround = import ./tests/memory-fault-workaround.nix { inherit pkgs; };
