@@ -36,6 +36,18 @@ let
         exec agy --settings '{"modelProvider":"gemini"}' "$@"
       '';
     };
+
+  # Workaround: llm-agents.nix still pins opencode 2.5.0, where the
+  # google_ai_plan flag is forced off in release builds. Upstream enabled
+  # Google AI Ultra plan sign-in in 2.5.1 (#69307).
+  # TODO: Drop this override once llm-agents.nix updates opencode to 2.5.1+.
+  opencode = llmAgents.opencode.overrideAttrs {
+    version = "2.5.1";
+    src = pkgs.fetchurl {
+      url = "https://github.com/anomalyco/opencode/releases/download/v2.5.1/opencode-linux-x64.tar.gz";
+      hash = "sha256-RPufs95hHJjqQqH1tfwBaVIET2mvr9OSuG+Ge2QpHe8=";
+    };
+  };
 in
 {
   home.packages = [
@@ -45,6 +57,7 @@ in
     llmAgents.antigravity-cli
     (agyWithKey "agyp" "gemini-api-key-personal")
     (agyWithKey "agyw" "gemini-api-key-work")
+    opencode
 
     # Sandboxing for agent-run commands. Claude Code's sandbox and the
     # sandbox-runtime CLI (srt) isolate commands with bubblewrap and relay
