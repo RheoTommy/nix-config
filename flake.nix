@@ -44,7 +44,13 @@
     inputs@{ nixpkgs, ... }:
     let
       system = "x86_64-linux";
-      pkgs = nixpkgs.legacyPackages.${system};
+      # Allow only gwscli as unfree here so it evaluates under packages and
+      # `nix flake check` without permitting arbitrary unfree dependencies in
+      # flake checks or other local packages.
+      pkgs = import nixpkgs {
+        inherit system;
+        config.allowUnfreePredicate = pkg: nixpkgs.lib.getName pkg == "gwscli";
+      };
       nixosDesktop = nixpkgs.lib.nixosSystem {
         inherit system;
         # Expose flake inputs to NixOS modules; the Home Manager integration
@@ -62,9 +68,11 @@
         nixos-desktop = nixosDesktop;
       };
 
-      # Exposed so the package can be built, and updated with nix-update, on its
-      # own.
-      packages.${system}.ovis = pkgs.callPackage ./pkgs/ovis.nix { };
+      # Exposed so local packages can be built and updated on their own.
+      packages.${system} = {
+        ovis = pkgs.callPackage ./pkgs/ovis.nix { };
+        gwscli = pkgs.callPackage ./pkgs/gwscli.nix { };
+      };
 
       formatter.${system} = pkgs.nixfmt-tree;
 
