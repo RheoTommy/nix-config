@@ -39,6 +39,10 @@
       template = "{{ op://nixos-desktop/gws-client-secret/notesPlain }}";
       owner = "rheotommy";
     };
+    gwscli-client-secret = {
+      template = "{{ op://nixos-desktop/gwscli-client-secret/notesPlain }}";
+      owner = "rheotommy";
+    };
     # By item ID: the titles of these items hold parentheses, which a secret
     # reference cannot.
     gemini-api-key-personal = {
