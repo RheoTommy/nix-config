@@ -34,6 +34,54 @@ jobs:
           --flake ovis --subpackage node_modules --subpackage pty-sidecar
           --use-github-releases --version-regex '^v(\d+\.\d+\.\d+)$'
           --commit
+      # Upstream publishes gwscli at a single unversioned URL, so nix-update
+      # cannot detect new releases. Compare the downloaded binary's SRI hash
+      # against pkgs/gwscli.nix and commit only when it changes.
+      - name: Bump gwscli
+        run: |
+          set -euo pipefail
+          tmp_dir=$(mktemp -d)
+          trap 'rm -rf "$tmp_dir"' EXIT
+          bin="$tmp_dir/gwscli"
+          curl -fsSL https://dl.google.com/workspace-cli/linux/gwscli -o "$bin"
+          new_hash=$(nix hash file --sri "$bin")
+          old_hash=$(sed -nE 's/^[[:space:]]*hash = "([^"]+)";$/\1/p' pkgs/gwscli.nix)
+          if [ -z "$old_hash" ]; then
+            echo "Failed to read current hash from pkgs/gwscli.nix" >&2
+            exit 1
+          fi
+          if [ "$new_hash" = "$old_hash" ]; then
+            echo "gwscli is up to date ($old_hash)"
+            exit 0
+          fi
+          chmod +x "$bin"
+          old_version=$(sed -nE 's/^[[:space:]]*version = "([^"]+)";$/\1/p' pkgs/gwscli.nix)
+          new_version=$(HOME="$tmp_dir/home" XDG_CONFIG_HOME="$tmp_dir/home/.config" GWSCLI_TELEMETRY_ENABLED=0 "$bin" version | awk '{print $NF}')
+          if ! [[ "$new_version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
+            echo "Unexpected gwscli version output: $new_version" >&2
+            exit 1
+          fi
+          OLD_VERSION="$old_version" NEW_VERSION="$new_version" \
+          OLD_HASH="$old_hash" NEW_HASH="$new_hash" \
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+
+          path = Path("pkgs/gwscli.nix")
+          text = path.read_text()
+          old_ver = f'version = "{os.environ["OLD_VERSION"]}";'
+          new_ver = f'version = "{os.environ["NEW_VERSION"]}";'
+          old_hash = f'hash = "{os.environ["OLD_HASH"]}";'
+          new_hash = f'hash = "{os.environ["NEW_HASH"]}";'
+          if old_ver not in text or old_hash not in text:
+              raise SystemExit("Expected version or hash line not found in pkgs/gwscli.nix")
+          path.write_text(text.replace(old_ver, new_ver, 1).replace(old_hash, new_hash, 1))
+          PY
+          nix build -L --no-link .#gwscli
+          git add pkgs/gwscli.nix
+          git commit \
+            -m "gwscli: ${old_version} -> ${new_version}" \
+            -m "Release notes: https://developers.google.com/workspace/cli/release-notes"
       - name: Write the PR body
         run: git log --reverse --format='### %s%n%n%b' "origin/${GITHUB_REF_NAME}..HEAD" > "$RUNNER_TEMP/body.md"
       - uses: peter-evans/create-pull-request@3ffccacd46053766916f087ce41d627c0b8cf2d1 # v8.1.3
