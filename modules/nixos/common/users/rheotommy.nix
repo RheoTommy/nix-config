@@ -17,6 +17,8 @@
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIIyJu6mx9MWin1e4AGsqzBPv/lfgJSE2xfMMbmrBEabp ssh-term"
       # Client key for logging in as `rheotommy` from the Herdr mobile app.
       "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN8XuVFsrA2PgBuW16emtNKZoYXt02d+oewlFvWU2jAR herdr-mobile"
+      # Client key for logging in as `rheotommy` from the sub phone's Herdr mobile app.
+      "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIALb+ALObMONRkKFPnabHiQfp6phYQudaAEe3i5kZE1+ herdr-mobile"
     ];
   };
 
