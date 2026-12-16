@@ -1,5 +1,5 @@
-# The herdr terminal multiplexer client, configuration, and shell integration.
-# Persistent server hosting lives in the herdr-server NixOS module.
+# Terminal multiplexer clients (herdr and herdr-core), configuration, and shell
+# integration. Persistent server hosting lives in the herdr-server NixOS module.
 {
   inputs,
   lib,
@@ -10,10 +10,14 @@
 let
   inherit (pkgs.stdenv.hostPlatform) system;
   herdr = inputs.llm-agents.packages.${system}.herdr;
+  herdrCore = inputs.llm-agents.packages.${system}.herdr-core;
   needsAction = inputs.herdr-needs-action.packages.${system}.default;
 in
 {
-  home.packages = [ herdr ];
+  home.packages = [
+    herdr
+    herdrCore
+  ];
   xdg.configFile."herdr/config.toml".source = ./config/herdr.toml;
 
   # herdr keeps its plugin registry in a file it rewrites itself, so the
