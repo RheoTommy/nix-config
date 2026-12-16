@@ -35,10 +35,6 @@
   services.tailscale.extraSetFlags = [ "--operator=rheotommy" ];
 
   opSecrets.files = {
-    gws-client-secret = {
-      template = "{{ op://nixos-desktop/gws-client-secret/notesPlain }}";
-      owner = "rheotommy";
-    };
     gwscli-client-secret = {
       template = "{{ op://nixos-desktop/gwscli-client-secret/notesPlain }}";
       owner = "rheotommy";
