@@ -18,13 +18,13 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "ovis";
-  version = "0.5.16";
+  version = "0.5.17";
 
   src = fetchFromGitHub {
     owner = "devswha";
     repo = "ovis";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-CXz6TYx2MpXuIFHp59fdqCnbFFVQcr0CDTAoYY0EEsM=";
+    hash = "sha256-0ofeOQOLARMArEfmHm5Y0dN5XxnHbWe827evcmJg/MQ=";
   };
 
   nativeBuildInputs = [
@@ -53,14 +53,14 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     runHook preBuild
     # The package's `bun run build`, minus the lookup through node_modules/.bin,
     # whose `#!/usr/bin/env node` scripts cannot run in the build sandbox.
-    bun --bun ./node_modules/vite/bin/vite.js build
+    bun --bun ./node_modules/vite/bin/vite.js build apps/web
     runHook postBuild
   '';
 
   installPhase = ''
     runHook preInstall
-    # The server imports from shared/, src/ and scripts/ besides server/, and
-    # serves the client from dist/ next to it.
+    # The server imports from apps/, packages/ and scripts/, and serves the
+    # client from dist/ next to it.
     mkdir -p $out/share/ovis
     cp -R . $out/share/ovis
     rm -rf $out/share/ovis/node_modules/.cache
@@ -69,7 +69,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     # one in a checkout; neither place exists in the store. Other tools, such
     # as herdr and tailscale, come from the caller's PATH.
     makeWrapper ${lib.getExe bun} $out/bin/ovis \
-      --add-flags "run --no-install $out/share/ovis/server/index.ts" \
+      --add-flags "run --no-install $out/share/ovis/apps/host/index.ts" \
       --set OVIS_PTY_SIDECAR_BIN ${lib.getExe finalAttrs.passthru.pty-sidecar}
     runHook postInstall
   '';
@@ -117,7 +117,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
       # derivation may not reference.
       dontFixup = true;
 
-      outputHash = "sha256-6mvNK9FHe9UnR49qeC8ThfpGcRTRRDSv9FEwOQiOYYs=";
+      outputHash = "sha256-GEXb+u2svW8IU6ZXSvvQK7WfHCJehHGokFdWIlH5r2g=";
       outputHashAlgo = "sha256";
       outputHashMode = "recursive";
     };
