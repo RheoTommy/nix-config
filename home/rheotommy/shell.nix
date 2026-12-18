@@ -71,6 +71,7 @@
   programs.direnv = {
     enable = true;
     nix-direnv.enable = true;
+    config.global.hide_env_diff = true;
   };
 
   # Runtimes for existing projects come from each project's mise.toml. No
