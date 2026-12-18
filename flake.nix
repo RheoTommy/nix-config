@@ -66,6 +66,16 @@
     {
       nixosConfigurations = {
         nixos-desktop = nixosDesktop;
+        # Workaround: Google replaces the gwscli binary at a single URL, so
+        # fresh runners cannot fetch older pins. Once pinned builds remain
+        # downloadable, switch check.yml back to nixos-desktop and remove this.
+        nixos-desktop-ci = nixosDesktop.extendModules {
+          modules = [
+            {
+              home-manager.users.rheotommy.disabledModules = [ ./home/rheotommy/gwscli.nix ];
+            }
+          ];
+        };
       };
 
       # Exposed so local packages can be built and updated on their own.

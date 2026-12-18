@@ -34,4 +34,4 @@ jobs:
       - uses: ./.github/actions/setup-nix
         with:
           build-dir: /nix/build
-      - run: nix build -L --no-link .#nixosConfigurations.nixos-desktop.config.system.build.toplevel
+      - run: nix build -L --no-link .#nixosConfigurations.nixos-desktop-ci.config.system.build.toplevel
