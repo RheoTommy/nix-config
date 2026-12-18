@@ -11,7 +11,39 @@ let
   inherit (pkgs.stdenv.hostPlatform) system;
   cfg = osConfig.herdrServer;
   herdr = inputs.llm-agents.packages.${system}.herdr;
+  herdrCore = inputs.llm-agents.packages.${system}.herdr-core;
   ovis = inputs.self.packages.${system}.ovis;
+
+  mkOvisService =
+    {
+      description,
+      port,
+      httpsPort,
+      stateDirectory,
+      extraUnit ? { },
+      extraEnv ? [ ],
+    }:
+    {
+      Unit = {
+        Description = description;
+      }
+      // extraUnit;
+      Service = {
+        ExecStart = lib.getExe ovis;
+        Environment = [
+          "HOST=127.0.0.1"
+          "PORT=${toString port}"
+          "OVIS_TAILSCALE_HTTPS_PORT=${toString httpsPort}"
+          "OVIS_STATE_DIR=%S/${stateDirectory}"
+          "OVIS_TELEMETRY=0"
+          "OVIS_AUTO_UPDATE=0"
+        ]
+        ++ extraEnv;
+        StateDirectory = stateDirectory;
+        Restart = "on-failure";
+      };
+      Install.WantedBy = [ "default.target" ];
+    };
 in
 {
   systemd.user.services.herdr = {
@@ -42,29 +74,32 @@ in
     Install.WantedBy = [ "default.target" ];
   };
 
-  systemd.user.services.ovis = {
-    Unit = {
-      Description = "Ovis, the web UI for herdr";
+  systemd.user.services.ovis = mkOvisService {
+    description = "Ovis, the web UI for herdr";
+    port = cfg.herdr.ovisPort;
+    httpsPort = cfg.herdr.ovisHttpsPort;
+    stateDirectory = "ovis";
+    extraUnit = {
       # Not BindsTo: Ovis must keep serving a server started by hand, which
       # makes herdr.service skip its start.
       Requires = [ "herdr.service" ];
       After = [ "herdr.service" ];
     };
-    Service = {
-      ExecStart = lib.getExe ovis;
-      Environment = [
-        "HOST=127.0.0.1"
-        "PORT=${toString cfg.ovisPort}"
-        "HERDR_SOCKET=%h/.config/herdr/herdr.sock"
-        "OVIS_HERDR_BIN=${lib.getExe herdr}"
-        "OVIS_TAILSCALE_HTTPS_PORT=${toString cfg.ovisHttpsPort}"
-        "OVIS_STATE_DIR=%S/ovis"
-        "OVIS_TELEMETRY=0"
-        "OVIS_AUTO_UPDATE=0"
-      ];
-      StateDirectory = "ovis";
-      Restart = "on-failure";
-    };
-    Install.WantedBy = [ "default.target" ];
+    extraEnv = [
+      "HERDR_SOCKET=%h/.config/herdr/herdr.sock"
+      "OVIS_HERDR_BIN=${lib.getExe herdr}"
+    ];
+  };
+
+  systemd.user.services.ovis-herdr-core = mkOvisService {
+    description = "Ovis, the web UI for herdr-core";
+    port = cfg.herdrCore.ovisPort;
+    httpsPort = cfg.herdrCore.ovisHttpsPort;
+    stateDirectory = "ovis-herdr-core";
+    extraEnv = [
+      "OVIS_RUNTIME=herdr-core"
+      "OVIS_HC_BIN=${lib.getExe' herdrCore "hc"}"
+      "OVIS_APP_NAME=Ovis-hc"
+    ];
   };
 }

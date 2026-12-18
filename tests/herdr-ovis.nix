@@ -53,5 +53,24 @@ pkgs.testers.runNixOSTest {
     created = json.loads(machine.succeed("su - alice -c 'herdr workspace create'"))
     pane = created["result"]["root_pane"]["pane_id"]
     machine.succeed(f"python3 ${./ovis-attach.py} ws://127.0.0.1:7317/ws {pane}")
+
+    # Verify the parallel herdr-core Ovis instance boots, starts herdr-core on
+    # demand, and attaches to a live hc terminal.
+    machine.wait_for_unit("ovis-herdr-core.service", "alice")
+    machine.wait_for_open_port(7327)
+
+    hc_health = json.loads(machine.succeed("curl -sSf http://127.0.0.1:7327/api/health"))
+    print(hc_health)
+    assert hc_health["ok"] is True, hc_health
+    assert hc_health["herdr"]["runtime"] == "herdr-core", hc_health
+    assert hc_health["herdr"]["terminal_attach"] is True, hc_health
+
+    machine.succeed("curl -sSf http://127.0.0.1:7327/ | grep -q '<div id=\"root\"'")
+    machine.succeed("test -n \"$(ls -A /home/alice/.local/state/ovis-herdr-core)\"")
+
+    machine.succeed("su - alice -c 'hc run --bg --name ovis-test'")
+    hc_session = json.loads(machine.succeed("curl -sSf http://127.0.0.1:7327/api/session"))
+    hc_pane = hc_session["snapshot"]["panes"][0]["pane_id"]
+    machine.succeed(f"python3 ${./ovis-attach.py} ws://127.0.0.1:7327/ws {hc_pane}")
   '';
 }

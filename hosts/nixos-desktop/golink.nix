@@ -10,6 +10,7 @@ let
   host = "https://nixos-desktop.tail5d70dc.ts.net";
   links = {
     ovis = host;
+    ovis-hc = "${host}:7327";
     gatus = "${host}:8443";
     ha = "${host}:8124";
   };
