@@ -19,6 +19,7 @@ in
     herdrCore
   ];
   xdg.configFile."herdr/config.toml".source = ./config/herdr.toml;
+  xdg.configFile."herdr-core/config.toml".source = ./config/herdr-core.toml;
 
   # herdr keeps its plugin registry in a file it rewrites itself, so the
   # plugin is linked with herdr's CLI rather than placed as a file. herdr
