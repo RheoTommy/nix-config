@@ -43,9 +43,7 @@
     # of its own, which conflicts with the one that module sets.
     settings =
       lib.recursiveUpdate
-        (builtins.fromTOML (
-          builtins.readFile "${pkgs.starship}/share/starship/presets/catppuccin-powerline.toml"
-        ))
+        (fromTOML (builtins.readFile "${pkgs.starship}/share/starship/presets/catppuccin-powerline.toml"))
         {
           palette = "catppuccin_${config.catppuccin.flavor}";
           # The preset has no NixOS icon, so starship would fall back to an
