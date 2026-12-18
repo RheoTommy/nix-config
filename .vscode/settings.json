@@ -1,0 +1,19 @@
+{
+  "nix.enableLanguageServer": true,
+  "nix.serverPath": [
+    "nix", "shell",
+    ".#nixosConfigurations.nixos-desktop.pkgs.nixd",
+    ".#nixosConfigurations.nixos-desktop.pkgs.nixfmt",
+    "--command", "nixd"
+  ],
+  "nix.serverSettings": {
+    "nixd": {
+      "nixpkgs": {
+        "expr": "(builtins.getFlake (toString ./.)).nixosConfigurations.nixos-desktop.pkgs"
+      },
+      "formatting": {
+        "command": ["nixfmt"]
+      }
+    }
+  }
+}
