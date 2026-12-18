@@ -8,6 +8,8 @@
     pkgs.fd
     pkgs.jq
     pkgs.curl
+    # Antigravity Remote SSH requires wget on the host to download its server.
+    pkgs.wget
     # Without NO_WORKING_ISPRINT, `unzip -l` and `unzip -Z1` print each
     # non-ASCII byte of a name as `?`. Debian and Ubuntu build with it:
     # https://bugs.launchpad.net/ubuntu/+source/unzip/+bug/1199239
