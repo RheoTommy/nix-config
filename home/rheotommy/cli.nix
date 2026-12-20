@@ -36,7 +36,8 @@
 
     # Language servers for config, document, and Nix files edited outside a
     # project devShell. Project-specific language servers come from direnv/mise.
-    pkgs.nil
+    pkgs.nixd
+    pkgs.nixfmt
     pkgs.taplo
     pkgs.vscode-langservers-extracted
     pkgs.yaml-language-server
@@ -72,7 +73,7 @@
       # globally installed servers while preserving their built-in args.
       lsp = {
         nix = {
-          command = "nil";
+          command = "nixd";
           auto_start = true;
         };
         toml = {
