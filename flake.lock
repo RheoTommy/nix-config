@@ -131,11 +131,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1793937520,
-        "narHash": "sha256-hYldRxidY6lFjBcq/7dEKwJIMMr85EUmtpBjjMXOs0M=",
+        "lastModified": 1797765449,
+        "narHash": "sha256-zYjpLr2T/asaj/fnApqQ8tMgAmWAWjqbGLJUvkUf1nA=",
         "owner": "RheoTommy",
         "repo": "herdr-needs-action",
-        "rev": "42571ff20b01d354d9a76fbc21819043a441e57b",
+        "rev": "844584a6cc2a87294cfa8e8813ce836a8de24e1a",
         "type": "github"
       },
       "original": {

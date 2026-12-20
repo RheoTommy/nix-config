@@ -57,6 +57,7 @@ pkgs.testers.runNixOSTest {
     # Verify the parallel herdr-core Ovis instance boots, starts herdr-core on
     # demand, and attaches to a live hc terminal.
     machine.wait_for_unit("ovis-herdr-core.service", "alice")
+    machine.wait_for_unit("hc-needs-action.service", "alice")
     machine.wait_for_open_port(7327)
 
     hc_health = json.loads(machine.succeed("curl -sSf http://127.0.0.1:7327/api/health"))

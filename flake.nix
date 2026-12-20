@@ -95,6 +95,7 @@
         podman-registries = import ./tests/podman-registries.nix { inherit pkgs; };
         scheduled-jobs = import ./tests/scheduled-jobs.nix { inherit pkgs; };
         herdr-needs-action = inputs.herdr-needs-action.checks.${system}.integration;
+        hc-needs-action = inputs.herdr-needs-action.checks.${system}.hc-integration;
         # A copy, since treefmt rewrites files in place and the source is
         # read-only.
         formatting = pkgs.runCommand "formatting" { nativeBuildInputs = [ pkgs.nixfmt-tree ]; } ''

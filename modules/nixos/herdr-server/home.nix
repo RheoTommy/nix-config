@@ -12,6 +12,7 @@ let
   cfg = osConfig.herdrServer;
   herdr = inputs.llm-agents.packages.${system}.herdr;
   herdrCore = inputs.llm-agents.packages.${system}.herdr-core;
+  hcNeedsAction = inputs.herdr-needs-action.packages.${system}.hc-needs-action;
   ovis = inputs.self.packages.${system}.ovis;
 
   mkOvisService =
@@ -101,5 +102,15 @@ in
       "OVIS_HC_BIN=${lib.getExe' herdrCore "hc"}"
       "OVIS_APP_NAME=Ovis-hc"
     ];
+  };
+
+  systemd.user.services.hc-needs-action = {
+    Unit.Description = "Maintain herdr.needs_review labels on herdr-core terminals";
+    Service = {
+      ExecStart = "${lib.getExe hcNeedsAction} --hc ${lib.getExe' herdrCore "hc"}";
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "default.target" ];
   };
 }
