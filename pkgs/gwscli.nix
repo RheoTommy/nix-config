@@ -13,11 +13,11 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "gwscli";
-  version = "1.0.21.1044502611";
+  version = "1.0.24.1047115588";
 
   src = fetchurl {
     url = "https://dl.google.com/workspace-cli/linux/gwscli";
-    hash = "sha256-f1Ph42dUeLXsVRxBcds+t1a8qaPNaLFAw8oUxDTdZgQ=";
+    hash = "sha256-DfUjBIlJinOYP94/FnEGjoAb7iHvk/xk3G4YbJAvAVA=";
   };
 
   dontUnpack = true;
