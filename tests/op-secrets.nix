@@ -156,5 +156,24 @@ pkgs.testers.runNixOSTest {
         fetch()
         machine.wait_for_unit("app.service")
         machine.succeed("journalctl -u app.service | grep -q 'started with SECRET=vault/app/password@3'")
+
+    with subtest("restarting op-secrets-ready with unchanged definitions does not refetch"):
+        before = show("InvocationID", "op-secrets.service")
+        machine.succeed("systemctl restart op-secrets-ready.service")
+        assert show("InvocationID", "op-secrets.service") == before
+
+    with subtest("restarting op-secrets-ready after definitions change fetches"):
+        before = show("InvocationID", "op-secrets.service")
+        stamp = machine.succeed("cat /run/op-secrets-ready").strip()
+        machine.succeed("echo stale > /run/op-secrets-ready")
+        machine.succeed("systemctl restart op-secrets-ready.service")
+        assert show("InvocationID", "op-secrets.service") != before
+        assert machine.succeed("cat /run/op-secrets-ready").strip() == stamp
+
+    with subtest("op-secrets and op-secrets-ready wait for network and DNS"):
+        for unit in ("op-secrets.service", "op-secrets-ready.service"):
+            after = show("After", unit).split()
+            assert "network-online.target" in after, f"{unit} missing network-online.target: {after}"
+            assert "nss-lookup.target" in after, f"{unit} missing nss-lookup.target: {after}"
   '';
 }

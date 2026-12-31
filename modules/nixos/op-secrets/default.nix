@@ -14,6 +14,27 @@
 let
   cfg = config.opSecrets;
   dir = "/var/lib/op-secrets";
+  readyStamp = "/run/op-secrets-ready";
+  definitionsHash = builtins.hashString "sha256" (
+    builtins.toJSON (
+      lib.mapAttrs (_: file: {
+        inherit (file) template owner services;
+      }) cfg.files
+    )
+  );
+  # On a switch, network-online.target stays active while the wait-online
+  # and resolvconf services restart in the same batch as op-secrets-ready.
+  # Ordering directly after them prevents fetching before routes and
+  # /etc/resolv.conf are restored.
+  networkAfter = [
+    "network-online.target"
+    "nss-lookup.target"
+  ]
+  ++ lib.optional config.networking.resolvconf.enable "resolvconf.service"
+  ++ lib.optional config.networking.networkmanager.enable "NetworkManager-wait-online.service"
+  ++ lib.optional (
+    config.systemd.network.enable && config.systemd.network.wait-online.enable
+  ) "systemd-networkd-wait-online.service";
   fetchLines = lib.mapAttrsToList (
     name: file:
     lib.escapeShellArgs (
@@ -72,7 +93,7 @@ in
         op-secrets = {
           description = "Write secrets from 1Password to files";
           wants = [ "network-online.target" ];
-          after = [ "network-online.target" ];
+          after = networkAfter;
           path = [
             cfg.package
             pkgs.diffutils
@@ -152,16 +173,27 @@ in
         # The fetch is not itself wanted by multi-user.target: every switch
         # starts the inactive units that target wants, so each one would wait
         # for a fetch of every secret. This unit stays active once the fetch
-        # has run, and a switch restarts it only when the definitions change.
+        # has run. Because nixpkgs updates change the generated unit's PATH,
+        # LOCALE_ARCHIVE, and ExecStart store paths and trigger a restart even
+        # when definitions are unchanged, a stamp under /run skips redundant
+        # fetches while still fetching on every reboot.
         op-secrets-ready = {
           description = "Write secrets from 1Password once they are defined";
           wantedBy = [ "multi-user.target" ];
-          restartTriggers = [ (builtins.toJSON fetchLines) ];
+          wants = [ "network-online.target" ];
+          after = networkAfter;
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
-            ExecStart = "${lib.getExe' config.systemd.package "systemctl"} start op-secrets.service";
           };
+          script = ''
+            set -eu
+            if [[ -f ${readyStamp} ]] && [[ "$(< ${readyStamp})" == ${lib.escapeShellArg definitionsHash} ]]; then
+              exit 0
+            fi
+            ${lib.getExe' config.systemd.package "systemctl"} start op-secrets.service
+            printf '%s\n' ${lib.escapeShellArg definitionsHash} > ${readyStamp}
+          '';
         };
       }
       (lib.mkMerge (
